@@ -1,0 +1,19 @@
+{
+  "name": "knowly-portal",
+  "private": true,
+  "version": "0.1.0",
+  "description": "AI Knowledge Support Portal (Knowly) — React + Vite frontend, Express backend",
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c yellow,cyan \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run build -w frontend",
+    "start": "npm start -w backend",
+    "share": "npm run build && npm run share -w backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
