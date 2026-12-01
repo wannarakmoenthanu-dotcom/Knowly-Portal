@@ -39,8 +39,10 @@ async function extractPdf(buf) {
         throw new ExtractError('ยังไม่ได้ติดตั้งแพ็กเกจอ่าน PDF (pdfjs-dist) — รัน npm install แล้วประมวลผลใหม่');
     }
     let doc;
+    let loadingTask;
     try {
-        doc = await pdfjs.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, verbosity: 0 }).promise;
+        loadingTask = pdfjs.getDocument({ data: new Uint8Array(buf), isEvalSupported: false, disableFontFace: true, useSystemFonts: false, verbosity: 0 });
+        doc = await loadingTask.promise;
     } catch (err) {
         if (err?.name === 'PasswordException') throw new ExtractError('ไฟล์ PDF ถูกตั้งรหัสผ่าน กรุณาอัปโหลดไฟล์ที่ไม่มีรหัสผ่าน');
         throw new ExtractError('เปิดไฟล์ PDF ไม่ได้ ไฟล์อาจเสียหาย');
@@ -60,7 +62,8 @@ async function extractPdf(buf) {
             page.cleanup();
         }
     } finally {
-        await doc.destroy();
+        // pdfjs 6 ไม่มี doc.destroy() แล้ว ให้ปิดผ่าน loadingTask แทน (ใช้ได้ทั้ง v5 และ v6)
+        await loadingTask.destroy();
     }
     return pages;
 }
